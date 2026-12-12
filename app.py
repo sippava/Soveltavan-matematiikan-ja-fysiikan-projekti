@@ -14,7 +14,9 @@ st.title("Soveltavan matematiikan ja fysiikan projekti")
 st.subheader("Kaavioita ja kuvia alkuun")
 
 # Luetaan kiihtyvyysdata CSV-tiedostosta
-acc_df = pd.read_csv("Accelerometer.csv")
+acc_df = pd.read_csv(
+    "https://raw.githubusercontent.com/sippava/Soveltavan-matematiikan-ja-fysiikan-projekti/refs/heads/main/Accelerometer.csv"
+)
  # # Näytetään datan ensimmäiset rivit
 st.subheader("Kiihtyvyysdata")
 st.write(acc_df.head())
@@ -36,14 +38,14 @@ ax.legend()
 
 st.pyplot(fig)
 
-# Näytetään perustelu Z-komponentin valinnalle Streamlitissä
+
 st.write("""
 Valitsin tarkempaan analyysiin Z-komponentin, koska siinä
 kävelyn ja juoksun aiheuttama kiihtyvyyden vaihtelu näkyi
 mielestäni selkeimmin suodatuksen jälkeen.
 """)
 
-# from scipy.signal import butter, filtfilt
+
 
 # Määritetään mittauksen tiedot
 T = acc_df["Time (s)"].max() - acc_df["Time (s)"].min()
@@ -67,7 +69,6 @@ acc_df["acc_filt"] = butter_lowpass_filter(
     acc_df["Z (m/s^2)"], cutoff, f_s, nyq, order
 )
 
-# Piirretään pelkkä suodatettu signaali
 st.subheader("Suodatettu Z-komponentti kuvaajalla:")
 
 fig, ax = plt.subplots(figsize=(14, 6))
@@ -105,7 +106,7 @@ askeleet_huiput = int(huiput / 2)
 
 
 
-# Fourier-analyysi Z-komponentista
+
 
 st.subheader("Tehospektri:")
 
@@ -202,9 +203,9 @@ Menetelmien tulokset ovat hyvin lähellä toisiaan.
 """)
 
 
-# ==========================================
+
 # GPS-DATAN ANALYYSI
-# ==========================================
+
 
 
 from math import radians, cos, sin, asin, sqrt
@@ -212,9 +213,11 @@ from math import radians, cos, sin, asin, sqrt
 st.header("GPS-analyysi")
 
 # Luetaan GPS-data
-location_df = pd.read_csv("Location.csv")
+location_df = pd.read_csv(
+    "https://raw.githubusercontent.com/sippava/Soveltavan-matematiikan-ja-fysiikan-projekti/refs/heads/main/Location.csv"
+)
 
-# Muutetaan tarvittavat sarakkeet numeerisiksi
+
 gps_columns = [
     "Time (s)",
     "Latitude (°)",
@@ -228,7 +231,7 @@ for column in gps_columns:
         location_df[column], errors="coerce"
     )
 
-# Poistetaan puuttuvat koordinaatit ja epätarkat GPS-havainnot
+
 location_df = location_df.dropna(
     subset=["Time (s)", "Latitude (°)", "Longitude (°)",
             "Horizontal Accuracy (m)"]
@@ -238,15 +241,15 @@ location_df = location_df[
     location_df["Horizontal Accuracy (m)"] < 6
 ].copy()
 
-# Järjestetään havainnot aikajärjestykseen
+
 location_df = location_df.sort_values("Time (s)").reset_index(drop=True)
 
-# Tarkistetaan, että GPS-dataa on riittävästi
+
 if len(location_df) < 2:
     st.error("GPS-dataa ei ole riittävästi analyysiin.")
 else:
 
-    # Haversinen kaava: kahden GPS-pisteen välinen etäisyys kilometreinä
+    
     def haversine(lon1, lat1, lon2, lat2):
         lon1, lat1, lon2, lat2 = map(
             radians, [lon1, lat1, lon2, lat2]
@@ -304,9 +307,9 @@ else:
     else:
         step_length = 0
 
-    # ==========================================
+  
     # TULOSTEN ESITTÄMINEN
-    # ==========================================
+    
 
     st.subheader("Mittauksen tulokset")
 
@@ -320,9 +323,9 @@ else:
         st.metric("Mittauksen kesto", f"{measurement_time:.1f} s")
         st.metric("Askelpituus", f"{step_length:.2f} m")
 
-    # ==========================================
+   
     # MATKAN KERTYMINEN
-    # ==========================================
+  
 
     location_df["total_distance"] = (
         location_df["distance_calc"].cumsum() * 1000
@@ -345,9 +348,9 @@ else:
 
     st.pyplot(fig)
 
-    # ==========================================
+    
     # GPS-NOPEUS
-    # ==========================================
+   
 
     st.subheader("GPS-nopeus mittauksen aikana")
 
@@ -364,9 +367,8 @@ else:
 
     st.pyplot(fig)
 
-    # ==========================================
     # REITTIKARTTA
-    # ==========================================
+   
 
     st.subheader("Kuljettu reitti kartalla")
 
